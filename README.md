@@ -78,7 +78,7 @@ flowchart LR
     G --> R[温层按 doc_id 回查原文]
     WARM --> R
     R --> S[关键词相关性重排]
-    S --> H[Top-K 片段<br/>带 [S1] 编号和页码]
+    S --> H["Top-K 片段<br/>带 [S1] 编号和页码"]
     H --> I[Ollama Chat]
     I --> J[回答 + 可追溯页码]
     M -.可选.-> K[Tev1 分类建议]

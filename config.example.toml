@@ -1,0 +1,149 @@
+# 机器人运维知识库 RAG 配置示例
+#
+# 使用方式：复制本文件为 config.toml，再按需修改。
+#   cp config.example.toml config.toml
+#
+# config.toml 已被 .gitignore 忽略，本地修改不会提交到仓库。
+# 优先级：环境变量 > 本文件 > 内置默认值。
+# 本文件中的相对路径相对于 config.toml 所在目录解析；
+# 环境变量中的相对路径相对于当前工作目录解析。
+
+[ollama]
+# Ollama 服务地址
+host = "http://127.0.0.1:11434"
+# 检索用 Embedding 模型
+embed_model = "embeddinggemma-2:latest"
+# 回答用对话模型，填写 ollama list 中的名称，例如 "qwen3.5:9b" 或 "gemma4:e2b"
+# 留空时 ask / chat / web 只能检索，不能生成回答。
+chat_model = "gemma4:12b"
+
+[paths]
+# 冷数据层：完整原始文档目录
+kb_dir = "rag_data/robot-ops-kb"
+# 热层/温层根目录：chroma（热层）与 warm/chunks_*.db（温层）
+index_dir = "storage"
+
+[index]
+# 每个片段的目标 Token 数；中文约 1 字 1 Token。
+# 300-500 是比较稳妥的范围，默认 400。
+chunk_size = 400
+# 相邻片段的重叠比例，0.10 表示约保留 10% 上下文
+overlap_ratio = 0.10
+# 每批向量化的片段数
+batch_size = 8
+
+[vector]
+# 向量数据库后端；当前只支持 Chroma Embedded（本地 PersistentClient）
+backend = "chroma"
+# Chroma 集合名前缀；实际集合会追加索引指纹，数据保存在 index_dir/chroma
+collection = "robot_docs"
+
+[retrieval]
+# 片段被视为相关所需的最低向量相似度
+min_score = 0.25
+# 片段被视为相关所需的最低关键词覆盖度
+min_lexical = 0.10
+# 无关键词命中时，允许纯语义命中的相似度
+semantic_only_score = 0.65
+# 从 Chroma 取多少候选片段参与关键词融合排序；知识库小于该值时全量参与
+candidate_pool = 100
+# 未检索到知识库内容，或检索到的片段不足以支持回答时，
+# 是否允许模型用通用知识兜底回答；兜底回答会明确标注未引用知识库
+allow_general_fallback = true
+
+[web]
+# Web 服务监听地址；默认只监听本机，不要直接暴露到公网
+host = "127.0.0.1"
+# Web 服务端口
+port = 8000
+
+[mcp]
+# 是否启用 MCP 服务（./run.sh mcp）
+enabled = true
+# MCP 服务监听地址。需要局域网访问时可改为 "0.0.0.0"，
+# 但必须同时配置足够强的 token，并建议放在反向代理之后。
+host = "127.0.0.1"
+# MCP 服务端口
+port = 61122
+# 调用 MCP 工具和 REST 接口所需的 Token。留空时服务拒绝启动。
+# 也可用环境变量 MCP_TOKEN 覆盖；生成示例：
+#   python -c "import secrets; print(secrets.token_urlsafe(32))"
+token = ""
+# DNS-rebinding 防护的 Host 白名单，支持 "host:*" 后缀通配。
+# 经 Nginx 转发时，代理会把 Host 改写为 127.0.0.1:<port>，默认值即可。
+# 如客户端直连局域网 IP，再追加 "192.0.2.10:*"。
+# 也可用环境变量 MCP_ALLOWED_HOSTS 覆盖（逗号分隔）。
+allowed_hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+# 浏览器类 MCP 客户端会带 Origin，需要在此显式允许，例如
+# ["https://192.0.2.10"]；纯 CLI 客户端留空即可。
+# 也可用环境变量 MCP_ALLOWED_ORIGINS 覆盖（逗号分隔）。
+allowed_origins = []
+# 单次工具调用允许读入的最大字符数（文本/文档）
+max_input_chars = 60000
+# 单次工具调用返回的最大字符数
+max_result_chars = 200000
+
+[import]
+# 知识库管理页的文档导入、编辑和删除等写入功能
+enabled = true
+# 非 PDF 单个文件大小上限（字节），默认 20MB
+max_file_bytes = 20971520
+# PDF 单独使用更大的上限；流式上传不会把整份文件读进内存
+max_pdf_bytes = 209715200
+# 单批最多文件数
+max_files_per_batch = 10
+# 单批总大小上限（字节），默认 500MB
+max_batch_bytes = 524288000
+# 单个 PDF 最多页数
+max_pdf_pages = 500
+# 单个文件提取文本的最大字符数，超出会截断
+max_text_chars = 2000000
+# 导入完成后自动在后台重建索引
+auto_reindex = true
+# 导入文档的默认状态：unmarked / draft / verified
+default_status = "unmarked"
+# 原始文件备份目录与 imports.json 清单，相对路径相对于 config.toml
+original_dir = "storage/imports"
+# 上传任务、逐页断点和完成文档的存储根目录
+ingest_dir = "storage/ingest"
+# 后台导入 Worker；关闭后 /api/import 返回 503
+worker_enabled = true
+# 可重试错误（OCR 服务暂时不可用、写盘失败等）的最大重试次数
+max_retries = 2
+
+[ocr]
+# 是否允许 PDF 导入时调用 OCR。关闭后扫描版 PDF 无法导入。
+enabled = true
+# 默认模式：auto=有文字层直接提取、扫描页才 OCR；
+# ocr=逐页 OCR；compare=指定页双引擎对比；off=只用文字层
+mode = "auto"
+# 主 OCR 引擎（Ollama 中支持图片输入的模型）
+primary_model = "glm-ocr:latest"
+# 对比用第二 OCR 引擎
+secondary_model = "richardyoung/lightonocr-3-1b:latest"
+# 页面渲染 DPI，越高越清晰但越慢
+dpi = 150
+# 文字层少于该字符数的页面在 auto 模式下会走 OCR
+min_page_chars = 40
+# 单次导入最多 OCR 页数，避免低算力机器长时间占用
+max_pages = 50
+# 双 OCR 对比最多页数
+max_compare_pages = 10
+# 单页 OCR 超时（秒）
+timeout_seconds = 180.0
+# Ollama 模型驻留时间；显存紧张时可设为 "30s"
+keep_alive = "5m"
+
+[classify]
+# 使用 Tev1 的 /v1/systemone 接口给出文档分类建议
+enabled = true
+model = "tev1:4b"
+timeout_seconds = 60.0
+# 分类只作为建议，必须在界面上人工确认或修改
+require_confirmation = true
+
+[scheduler]
+# 同时运行的 Ollama 推理任务数。低算力机器保持 1。
+max_active_inference_jobs = 1
+# 导入/OCR 与问答共用推理闸门，避免模型争抢显存
+pause_ingestion_during_chat = true

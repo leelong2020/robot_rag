@@ -1,0 +1,54 @@
+[project]
+name = "robot-rag"
+version = "0.1.0"
+description = "RoboDocs Lab：本地机器人文档解析、OCR 与带页码引用的知识问答工作台"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "loonglee" }]
+keywords = [
+    "rag",
+    "ollama",
+    "robot",
+    "knowledge-base",
+    "local-first",
+    "ocr",
+    "document-parsing",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "ollama>=0.6.3",
+    "numpy>=2.0",
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+    "httpx>=0.27",
+    "chromadb>=1.0,<2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "mcp>=1.2,<2",
+    "ruff>=0.17.4",
+]
+
+[project.optional-dependencies]
+# PDF 页面渲染优先使用 PyMuPDF；未安装时回退到系统 pdftoppm。
+ocr = ["pymupdf>=1.24,<2"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+extend-exclude = [".venv", "storage", "rag_data"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

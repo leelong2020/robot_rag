@@ -1,0 +1,26 @@
+site_name: 机器人运维知识库
+site_description: IMB3588/RK3588、Linux 服务、RFID 协议与故障排查
+theme:
+  name: material
+nav:
+  - 首页: README.md
+  - 硬件:
+      - IMB3588 概览: 01-hardware/imb3588/overview.md
+      - 手册笔记: 01-hardware/imb3588/manual-notes.md
+  - 烧录:
+      - 前置条件: 02-flashing/rk3588/prerequisites.md
+      - 烧录流程: 02-flashing/rk3588/flash-procedure.md
+      - 镜像版本: 02-flashing/rk3588/image-versions.md
+      - 恢复: 02-flashing/rk3588/recovery.md
+  - Linux 服务:
+      - 服务总表: 03-linux-services/inventory.md
+      - 网络与设备: 03-linux-services/network.md
+      - 变更记录: 03-linux-services/changelog.md
+  - RFID 协议:
+      - 帧格式: 04-protocols/rfid/frame-format.md
+      - 指令表: 04-protocols/rfid/commands.md
+      - 示例: 04-protocols/rfid/examples.md
+  - 故障排查:
+      - 速查表: 05-troubleshooting/index.md
+      - Playbooks: 05-troubleshooting/playbooks/README.md
+      - 复盘: 05-troubleshooting/postmortems/README.md
